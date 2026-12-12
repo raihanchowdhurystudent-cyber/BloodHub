@@ -1,0 +1,323 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Security Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdminEmail() {
+      return isVerified() && (
+        request.auth.token.email == 'ccebatch32@gmail.com' ||
+        request.auth.token.email == 'alienx0000251@gmail.com'
+      );
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        isAdminEmail() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isValidBloodGroup(bg) {
+      return bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'isProfileComplete', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'role', 'bloodGroup',
+          'studentId', 'semester', 'phone', 'whatsapp', 'socialLink', 'location',
+          'lastDonation', 'medicalNotes', 'isAvailable', 'isPublicListing',
+          'isProfileComplete', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.role in ['member', 'admin'] &&
+        (!('bloodGroup' in data) || data.bloodGroup == '' || isValidBloodGroup(data.bloodGroup)) &&
+        (!('studentId' in data) || (data.studentId is string && data.studentId.size() <= 50)) &&
+        (!('semester' in data) || (data.semester is string && data.semester.size() <= 60)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30)) &&
+        (!('socialLink' in data) || (data.socialLink is string && data.socialLink.size() <= 250)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 120)) &&
+        (!('lastDonation' in data) || (data.lastDonation is string && data.lastDonation.size() <= 40)) &&
+        (!('medicalNotes' in data) || (data.medicalNotes is string && data.medicalNotes.size() <= 500)) &&
+        (!('isAvailable' in data) || data.isAvailable is bool) &&
+        (!('isPublicListing' in data) || data.isPublicListing is bool) &&
+        data.isProfileComplete is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDonor(data) {
+      return data.keys().hasAll(['ownerUid', 'fullName', 'bloodGroup', 'semester', 'phone', 'location', 'isAvailable', 'isPublicListing', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'ownerUid', 'fullName', 'studentId', 'bloodGroup', 'semester',
+          'phone', 'whatsapp', 'email', 'socialLink', 'location',
+          'lastDonation', 'medicalNotes', 'isAvailable', 'isPublicListing',
+          'totalDonations', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        (!('studentId' in data) || (data.studentId is string && data.studentId.size() <= 50)) &&
+        isValidBloodGroup(data.bloodGroup) &&
+        data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 60 &&
+        data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30 &&
+        (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('socialLink' in data) || (data.socialLink is string && data.socialLink.size() <= 250)) &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+        (!('lastDonation' in data) || (data.lastDonation is string && data.lastDonation.size() <= 40)) &&
+        (!('medicalNotes' in data) || (data.medicalNotes is string && data.medicalNotes.size() <= 500)) &&
+        data.isAvailable is bool &&
+        data.isPublicListing is bool &&
+        (!('totalDonations' in data) || (data.totalDonations is number && data.totalDonations >= 0 && data.totalDonations <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventory(data) {
+      return data.keys().hasAll(['bloodGroup', 'units', 'capacity', 'criticalThreshold', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['bloodGroup', 'units', 'capacity', 'criticalThreshold', 'updatedBy', 'updatedAt']) &&
+        isValidBloodGroup(data.bloodGroup) &&
+        data.units is number && data.units >= 0 && data.units <= 1000 &&
+        data.capacity is number && data.capacity >= 1 && data.capacity <= 1000 &&
+        data.criticalThreshold is number && data.criticalThreshold >= 0 && data.criticalThreshold <= 500 &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBloodRequest(data) {
+      return data.keys().hasAll(['ownerUid', 'patientName', 'hospitalName', 'bloodGroup', 'unitsNeeded', 'urgency', 'neededBy', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'ownerUid', 'patientName', 'hospitalName', 'bloodGroup', 'unitsNeeded',
+          'urgency', 'contactPerson', 'contactPhone', 'neededBy', 'status',
+          'location', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.patientName is string && data.patientName.size() >= 2 && data.patientName.size() <= 100 &&
+        data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 150 &&
+        isValidBloodGroup(data.bloodGroup) &&
+        data.unitsNeeded is number && data.unitsNeeded >= 1 && data.unitsNeeded <= 50 &&
+        data.urgency in ['CRITICAL', 'HIGH', 'STANDARD'] &&
+        (!('contactPerson' in data) || (data.contactPerson is string && data.contactPerson.size() <= 100)) &&
+        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 30)) &&
+        data.neededBy is string && data.neededBy.size() >= 1 && data.neededBy.size() <= 80 &&
+        data.status in ['URGENT', 'IN_PROGRESS', 'FULFILLED'] &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 150)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPushSubscription(data) {
+      return data.keys().hasAll(['uid', 'fcmToken', 'alertsEnabled', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'fcmToken', 'alertsEnabled', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.fcmToken is string && data.fcmToken.size() >= 10 && data.fcmToken.size() <= 512 &&
+        data.alertsEnabled is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['createdBy', 'title', 'message', 'urgency', 'isBroadcast', 'createdAt']) &&
+        data.keys().hasOnly(['createdBy', 'title', 'message', 'bloodGroup', 'urgency', 'isBroadcast', 'createdAt']) &&
+        isValidId(data.createdBy) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 500 &&
+        (!('bloodGroup' in data) || isValidBloodGroup(data.bloodGroup)) &&
+        data.urgency in ['CRITICAL', 'HIGH', 'INFO'] &&
+        data.isBroadcast is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // Connection test path
+    match /test/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+    }
+
+    // Admin registry
+    match /admins/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Personal User Profiles (Owner & System Admin)
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdminEmail());
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        (incoming().role == 'member' || (incoming().role == 'admin' && isAdminEmail())) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().uid == existing().uid &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            (
+              incoming().role == existing().role ||
+              (!(existing().role in ['member', 'admin']) && incoming().role == 'member') ||
+              (isAdminEmail() && incoming().role == 'admin')
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'email', 'photoURL', 'role', 'bloodGroup', 'studentId', 'semester',
+              'phone', 'whatsapp', 'socialLink', 'location', 'lastDonation',
+              'medicalNotes', 'isAvailable', 'isPublicListing', 'isProfileComplete', 'updatedAt'
+            ])
+          ) || isAdmin()
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Donor Directory:
+    // - Signed-in users can view listed donors & their contact options (phone, whatsapp, email, socialLink).
+    // - Regular members can ONLY create/update/delete their OWN single profile entry (donorId == request.auth.uid).
+    // - System Admin (ccebatch32@gmail.com) can add, edit, or delete ANY donor entry.
+    match /donors/{donorId} {
+      allow get: if isSignedIn() && isValidId(donorId) && (
+        isOwner(donorId) ||
+        isAdmin() ||
+        (resource != null && (
+          existing().isPublicListing == true ||
+          existing().ownerUid == request.auth.uid
+        ))
+      );
+      allow list: if isSignedIn() && (
+        resource.data.isPublicListing == true ||
+        resource.data.ownerUid == request.auth.uid ||
+        isAdminEmail()
+      );
+      allow create: if isVerified() &&
+        isValidId(donorId) &&
+        isValidDonor(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (donorId == request.auth.uid && incoming().ownerUid == request.auth.uid) ||
+          isAdmin()
+        );
+      allow update: if isVerified() &&
+        isValidId(donorId) &&
+        isValidDonor(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            existing().ownerUid == request.auth.uid &&
+            donorId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'studentId', 'bloodGroup', 'semester', 'phone',
+              'whatsapp', 'email', 'socialLink', 'location', 'lastDonation',
+              'medicalNotes', 'isAvailable', 'isPublicListing', 'totalDonations', 'updatedAt'
+            ])
+          ) || isAdmin()
+        );
+      allow delete: if isSignedIn() && isValidId(donorId) && (
+        (existing().ownerUid == request.auth.uid && donorId == request.auth.uid) ||
+        isAdmin()
+      );
+    }
+
+    // Blood Bank Inventory (Admin-only writes)
+    match /inventory/{bloodGroupId} {
+      allow get: if isSignedIn() && isValidId(bloodGroupId);
+      allow list: if isSignedIn() && resource.data.capacity > 0;
+      allow create, update: if isAdmin() &&
+        isValidId(bloodGroupId) &&
+        isValidInventory(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Recipient Blood Requests
+    match /blood_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId);
+      allow list: if isSignedIn() && (
+        resource.data.status in ['URGENT', 'IN_PROGRESS', 'FULFILLED'] ||
+        resource.data.ownerUid == request.auth.uid
+      );
+      allow create: if isVerified() &&
+        isValidId(requestId) &&
+        isValidBloodRequest(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().status == 'URGENT' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(requestId) &&
+        isValidBloodRequest(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            existing().status != 'FULFILLED' &&
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'unitsNeeded', 'urgency', 'notes', 'updatedAt'
+            ])
+          ) || isAdmin()
+        );
+      allow delete: if isSignedIn() && isValidId(requestId) && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // FCM Web Push Subscriptions (Owner Only)
+    match /push_subscriptions/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+      allow create, update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPushSubscription(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // Urgent Push Notifications Feed
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId);
+      allow list: if isSignedIn() && (
+        resource.data.isBroadcast == true ||
+        resource.data.createdBy == request.auth.uid
+      );
+      allow create: if isVerified() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

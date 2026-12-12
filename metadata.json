@@ -1,0 +1,6 @@
+{
+  "name": "BloodHub - Smart Blood Bank & Donor Network",
+  "description": "Comprehensive blood bank management system for donors and recipients, featuring real-time Google Sheets integration, 3D bio-cell visualization, inventory tracking, urgent push broadcasts, and multi-theme glassmorphism design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

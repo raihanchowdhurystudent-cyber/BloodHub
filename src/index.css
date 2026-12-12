@@ -1,0 +1,713 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* ==========================================================================
+   6 COLOR PALETTES (data-theme)
+   ========================================================================== */
+:root,
+[data-theme="dark-red"] {
+  --bg-canvas: #5c0a0a;
+  --bg-dot: rgba(254, 202, 202, 0.16);
+  --clay-surface: #7f1d1d;
+  --clay-surface-alt: #991b1b;
+  --clay-nav: #7f1d1d;
+  --clay-input: #450a0a;
+  --clay-highlight: rgba(255, 255, 255, 0.22);
+  --clay-depth: rgba(0, 0, 0, 0.35);
+  --brutal-border: #180404;
+  --brutal-shadow: #180404;
+  --accent-color: #ef4444;
+  --accent-text: #ffffff;
+  --text-primary: #fff5f5;
+  --text-secondary: #fecaca;
+  --text-muted: #fca5a5;
+  --badge-bg: #fef2f2;
+  --badge-text: #7f1d1d;
+}
+
+[data-theme="black"] {
+  --bg-canvas: #111827;
+  --bg-dot: rgba(56, 189, 248, 0.14);
+  --clay-surface: #1e293b;
+  --clay-surface-alt: #334155;
+  --clay-nav: #1e293b;
+  --clay-input: #0f172a;
+  --clay-highlight: rgba(255, 255, 255, 0.14);
+  --clay-depth: rgba(0, 0, 0, 0.45);
+  --brutal-border: #020617;
+  --brutal-shadow: #38bdf8;
+  --accent-color: #38bdf8;
+  --accent-text: #020617;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --badge-bg: #38bdf8;
+  --badge-text: #020617;
+}
+
+[data-theme="classic-green"] {
+  --bg-canvas: #064e3b;
+  --bg-dot: rgba(167, 243, 208, 0.16);
+  --clay-surface: #047857;
+  --clay-surface-alt: #059669;
+  --clay-nav: #047857;
+  --clay-input: #022c22;
+  --clay-highlight: rgba(255, 255, 255, 0.22);
+  --clay-depth: rgba(0, 0, 0, 0.32);
+  --brutal-border: #021d16;
+  --brutal-shadow: #021d16;
+  --accent-color: #34d399;
+  --accent-text: #022c22;
+  --text-primary: #ecfdf5;
+  --text-secondary: #d1fae5;
+  --text-muted: #a7f3d0;
+  --badge-bg: #a7f3d0;
+  --badge-text: #022c22;
+}
+
+[data-theme="light-aqua"] {
+  --bg-canvas: #cffafe;
+  --bg-dot: rgba(14, 116, 144, 0.18);
+  --clay-surface: #ecfeff;
+  --clay-surface-alt: #a5f3fc;
+  --clay-nav: #ffffff;
+  --clay-input: #ffffff;
+  --clay-highlight: rgba(255, 255, 255, 0.9);
+  --clay-depth: rgba(8, 145, 178, 0.16);
+  --brutal-border: #083344;
+  --brutal-shadow: #083344;
+  --accent-color: #0891b2;
+  --accent-text: #ffffff;
+  --text-primary: #083344;
+  --text-secondary: #155e75;
+  --text-muted: #0e7490;
+  --badge-bg: #083344;
+  --badge-text: #ecfeff;
+}
+
+[data-theme="brown"] {
+  --bg-canvas: #451a03;
+  --bg-dot: rgba(253, 230, 138, 0.15);
+  --clay-surface: #78350f;
+  --clay-surface-alt: #92400e;
+  --clay-nav: #78350f;
+  --clay-input: #2a1102;
+  --clay-highlight: rgba(255, 255, 255, 0.18);
+  --clay-depth: rgba(0, 0, 0, 0.36);
+  --brutal-border: #1c0901;
+  --brutal-shadow: #1c0901;
+  --accent-color: #f59e0b;
+  --accent-text: #1c0901;
+  --text-primary: #fffbeb;
+  --text-secondary: #fef3c7;
+  --text-muted: #fde68a;
+  --badge-bg: #fef3c7;
+  --badge-text: #451a03;
+}
+
+[data-theme="light-yellow"] {
+  --bg-canvas: #fef9c3;
+  --bg-dot: rgba(24, 24, 27, 0.14);
+  --clay-surface: #fffbeb;
+  --clay-surface-alt: #fef08a;
+  --clay-nav: #ffffff;
+  --clay-input: #ffffff;
+  --clay-highlight: rgba(255, 255, 255, 0.95);
+  --clay-depth: rgba(180, 83, 9, 0.14);
+  --brutal-border: #18181b;
+  --brutal-shadow: #18181b;
+  --accent-color: #dc2626;
+  --accent-text: #ffffff;
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+  --badge-bg: #18181b;
+  --badge-text: #fef9c3;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-brutal {
+  font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   BASE / DEFAULT: NEU CLAYMORPHISM (data-ui="claymorphism")
+   ========================================================================== */
+.clay-brutal-card {
+  background-color: var(--clay-surface);
+  color: var(--text-primary);
+  border: 2px solid color-mix(in srgb, var(--clay-highlight) 55%, transparent);
+  border-radius: 1.75rem;
+  box-shadow:
+    inset 0 6px 12px var(--clay-highlight),
+    inset 0 -8px 16px var(--clay-depth),
+    0 14px 28px -8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-radius 0.25s ease;
+}
+
+.clay-brutal-card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 6px 14px var(--clay-highlight),
+    inset 0 -8px 16px var(--clay-depth),
+    0 18px 34px -8px rgba(0, 0, 0, 0.42);
+}
+
+.clay-brutal-subcard {
+  background-color: var(--clay-surface-alt);
+  color: var(--text-primary);
+  border: 1.5px solid color-mix(in srgb, var(--clay-highlight) 45%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 4px 8px var(--clay-highlight),
+    inset 0 -5px 10px var(--clay-depth),
+    0 8px 16px -6px rgba(0, 0, 0, 0.24);
+}
+
+.clay-brutal-nav {
+  background-color: var(--clay-nav);
+  color: var(--text-primary);
+  border: 2px solid color-mix(in srgb, var(--clay-highlight) 60%, transparent);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 5px 10px var(--clay-highlight),
+    inset 0 -6px 12px var(--clay-depth),
+    0 14px 30px -10px rgba(0, 0, 0, 0.38);
+}
+
+.clay-brutal-modal {
+  background-color: var(--clay-surface);
+  color: var(--text-primary);
+  border: 2px solid color-mix(in srgb, var(--clay-highlight) 55%, transparent);
+  border-radius: 2rem;
+  box-shadow:
+    inset 0 8px 16px var(--clay-highlight),
+    inset 0 -8px 18px var(--clay-depth),
+    0 24px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.clay-brutal-btn {
+  border: 1.5px solid color-mix(in srgb, var(--clay-highlight) 40%, transparent);
+  border-radius: 1.15rem;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.28),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.22),
+    0 6px 12px -4px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.14s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease, border-radius 0.25s ease;
+  cursor: pointer;
+}
+
+.clay-brutal-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.34),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.22),
+    0 9px 18px -5px rgba(0, 0, 0, 0.36);
+}
+
+.clay-brutal-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.28),
+    0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+.clay-brutal-input {
+  background-color: var(--clay-input);
+  color: var(--text-primary);
+  border: 1.5px solid color-mix(in srgb, var(--clay-highlight) 35%, transparent);
+  border-radius: 1rem;
+  box-shadow:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.26),
+    inset -2px -2px 5px var(--clay-highlight);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.clay-brutal-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow:
+    inset 2px 2px 5px rgba(0, 0, 0, 0.2),
+    0 0 0 3px color-mix(in srgb, var(--accent-color) 45%, transparent);
+}
+
+.clay-brutal-badge {
+  border: 1.5px solid color-mix(in srgb, var(--clay-highlight) 45%, transparent);
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================================================
+   UI STYLE 1: GLASSMORPHISM (data-ui="glassmorphism")
+   ========================================================================== */
+[data-ui="glassmorphism"] body {
+  background-image:
+    radial-gradient(at 15% 15%, color-mix(in srgb, var(--accent-color) 32%, transparent) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, color-mix(in srgb, var(--clay-highlight) 28%, transparent) 0px, transparent 48%),
+    radial-gradient(at 50% 90%, color-mix(in srgb, var(--accent-color) 24%, transparent) 0px, transparent 55%),
+    radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: auto, auto, auto, 26px 26px;
+  background-attachment: fixed;
+}
+
+[data-ui="glassmorphism"] .clay-brutal-card {
+  background-color: color-mix(in srgb, var(--clay-surface) 44%, transparent);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid color-mix(in srgb, #ffffff 32%, transparent);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-card-interactive:hover {
+  transform: translateY(-2px);
+  background-color: color-mix(in srgb, var(--clay-surface) 56%, transparent);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-subcard {
+  background-color: color-mix(in srgb, var(--clay-surface-alt) 38%, transparent);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid color-mix(in srgb, #ffffff 25%, transparent);
+  border-radius: 1.15rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-nav {
+  background-color: color-mix(in srgb, var(--clay-nav) 48%, transparent);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-modal {
+  background-color: color-mix(in srgb, var(--clay-surface) 78%, transparent);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 1.75rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-btn {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0.9rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-input {
+  background-color: color-mix(in srgb, var(--clay-input) 52%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0.9rem;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+[data-ui="glassmorphism"] .clay-brutal-badge {
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+/* ==========================================================================
+   UI STYLE 2: LIQUID GLASS (data-ui="liquid")
+   ========================================================================== */
+[data-ui="liquid"] body {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% 10%, color-mix(in srgb, var(--accent-color) 48%, transparent), transparent 65%),
+    radial-gradient(ellipse 55% 50% at 88% 28%, color-mix(in srgb, #38bdf8 30%, transparent), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 50% 95%, color-mix(in srgb, var(--accent-color) 36%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+[data-ui="liquid"] .clay-brutal-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, #ffffff 22%, color-mix(in srgb, var(--clay-surface) 38%, transparent)) 0%,
+    color-mix(in srgb, var(--clay-surface) 30%, transparent) 55%,
+    color-mix(in srgb, var(--accent-color) 16%, transparent) 100%
+  );
+  backdrop-filter: blur(26px) saturate(210%);
+  -webkit-backdrop-filter: blur(26px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 2.25rem;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 12px rgba(255, 255, 255, 0.18),
+    inset 1px 0 6px rgba(255, 255, 255, 0.25),
+    0 18px 42px -12px rgba(0, 0, 0, 0.34);
+}
+
+[data-ui="liquid"] .clay-brutal-card-interactive:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.8),
+    inset 0 -4px 16px rgba(255, 255, 255, 0.24),
+    0 24px 50px -12px rgba(0, 0, 0, 0.42);
+}
+
+[data-ui="liquid"] .clay-brutal-subcard {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.18),
+    color-mix(in srgb, var(--clay-surface-alt) 26%, transparent)
+  );
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 1.65rem;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+[data-ui="liquid"] .clay-brutal-nav {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24),
+    color-mix(in srgb, var(--clay-nav) 40%, transparent)
+  );
+  backdrop-filter: blur(30px) saturate(220%);
+  -webkit-backdrop-filter: blur(30px) saturate(220%);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 8px rgba(255, 255, 255, 0.2),
+    0 16px 38px -10px rgba(0, 0, 0, 0.32);
+}
+
+[data-ui="liquid"] .clay-brutal-modal {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, #ffffff 18%, color-mix(in srgb, var(--clay-surface) 78%, transparent)),
+    color-mix(in srgb, var(--clay-surface) 72%, transparent)
+  );
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 2.5rem;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    0 28px 64px rgba(0, 0, 0, 0.45);
+}
+
+[data-ui="liquid"] .clay-brutal-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+    0 8px 18px -6px rgba(0, 0, 0, 0.24);
+}
+
+[data-ui="liquid"] .clay-brutal-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.08);
+}
+
+[data-ui="liquid"] .clay-brutal-input {
+  background-color: color-mix(in srgb, var(--clay-input) 42%, transparent);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 9999px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-ui="liquid"] .clay-brutal-badge {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+/* ==========================================================================
+   UI STYLE 3: NEO BRUTALISM (data-ui="brutalism")
+   ========================================================================== */
+[data-ui="brutalism"] .clay-brutal-card {
+  background-color: var(--clay-surface);
+  border: 3.5px solid var(--brutal-border);
+  border-radius: 0.25rem;
+  box-shadow: 6px 6px 0px 0px var(--brutal-shadow);
+  backdrop-filter: none;
+}
+
+[data-ui="brutalism"] .clay-brutal-card-interactive:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-subcard {
+  background-color: var(--clay-surface-alt);
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.2rem;
+  box-shadow: 4px 4px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-nav {
+  background-color: var(--clay-nav);
+  border: 3.5px solid var(--brutal-border);
+  border-radius: 0.25rem;
+  box-shadow: 6px 6px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-modal {
+  background-color: var(--clay-surface);
+  border: 4px solid var(--brutal-border);
+  border-radius: 0.25rem;
+  box-shadow: 10px 10px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-btn {
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.2rem;
+  box-shadow: 4px 4px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-input {
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.2rem;
+  box-shadow: 3px 3px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="brutalism"] .clay-brutal-badge {
+  border: 2.5px solid var(--brutal-border);
+  border-radius: 0.15rem;
+  box-shadow: 2px 2px 0px 0px var(--brutal-shadow);
+}
+
+/* ==========================================================================
+   UI STYLE 4: COMIC UI (data-ui="comic")
+   ========================================================================== */
+[data-ui="comic"] body {
+  background-image:
+    radial-gradient(var(--brutal-border) 1.6px, transparent 1.6px),
+    radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+[data-ui="comic"] h1,
+[data-ui="comic"] h2,
+[data-ui="comic"] h3,
+[data-ui="comic"] h4 {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+[data-ui="comic"] .clay-brutal-card {
+  background-color: var(--clay-surface);
+  border: 3.5px solid var(--brutal-border);
+  border-radius: 1rem 1.25rem 0.9rem 1.15rem;
+  box-shadow:
+    5px 5px 0px 0px var(--brutal-shadow),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  backdrop-filter: none;
+}
+
+[data-ui="comic"] .clay-brutal-card-interactive:hover {
+  transform: translate(-2px, -3px) rotate(-0.6deg);
+  box-shadow: 8px 8px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-subcard {
+  background-color: var(--clay-surface-alt);
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.75rem 1rem 0.65rem 0.95rem;
+  box-shadow: 3px 3px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-nav {
+  background-color: var(--clay-nav);
+  border: 3.5px solid var(--brutal-border);
+  border-radius: 1.5rem 0.85rem 1.35rem 0.95rem;
+  box-shadow: 5px 5px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-modal {
+  background-color: var(--clay-surface);
+  border: 4px solid var(--brutal-border);
+  border-radius: 1.25rem;
+  box-shadow: 9px 9px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-btn {
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.7rem 0.9rem 0.6rem 0.85rem;
+  box-shadow: 3px 3px 0px 0px var(--brutal-shadow);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+[data-ui="comic"] .clay-brutal-btn:hover:not(:disabled) {
+  transform: translate(-1px, -2px) rotate(-1deg);
+  box-shadow: 5px 5px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-btn:active:not(:disabled) {
+  transform: translate(2px, 2px) rotate(0deg);
+  box-shadow: 1px 1px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-input {
+  border: 3px solid var(--brutal-border);
+  border-radius: 0.75rem;
+  box-shadow: 2px 2px 0px 0px var(--brutal-shadow);
+}
+
+[data-ui="comic"] .clay-brutal-badge {
+  border: 2.5px solid var(--brutal-border);
+  border-radius: 0.6rem;
+  box-shadow: 2px 2px 0px 0px var(--brutal-shadow);
+  transform: rotate(-1.5deg);
+}
+
+/* ==========================================================================
+   UI STYLE 5: TERMINAL UI (data-ui="terminal")
+   ========================================================================== */
+[data-ui="terminal"] body,
+[data-ui="terminal"] h1,
+[data-ui="terminal"] h2,
+[data-ui="terminal"] h3,
+[data-ui="terminal"] h4,
+[data-ui="terminal"] button,
+[data-ui="terminal"] input,
+[data-ui="terminal"] select,
+[data-ui="terminal"] textarea {
+  font-family: var(--font-mono) !important;
+}
+
+[data-ui="terminal"] body {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 50%, transparent 50%),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-color) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--accent-color) 8%, transparent) 1px, transparent 1px);
+  background-size: 100% 4px, 32px 32px, 32px 32px;
+}
+
+[data-ui="terminal"] .clay-brutal-card {
+  background-color: color-mix(in srgb, var(--clay-input) 92%, var(--clay-surface));
+  border: 1.5px solid var(--accent-color);
+  border-radius: 0px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-color) 20%, transparent), 0 0 18px -6px color-mix(in srgb, var(--accent-color) 35%, transparent);
+  backdrop-filter: none;
+}
+
+[data-ui="terminal"] .clay-brutal-card-interactive:hover {
+  transform: none;
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--accent-color), 0 0 22px -4px color-mix(in srgb, var(--accent-color) 55%, transparent);
+}
+
+[data-ui="terminal"] .clay-brutal-subcard {
+  background-color: var(--clay-input);
+  border: 1px dashed color-mix(in srgb, var(--accent-color) 70%, transparent);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+[data-ui="terminal"] .clay-brutal-nav {
+  background-color: color-mix(in srgb, var(--clay-input) 95%, transparent);
+  border: 1.5px solid var(--accent-color);
+  border-radius: 0px;
+  box-shadow: 0 0 16px -4px color-mix(in srgb, var(--accent-color) 40%, transparent);
+}
+
+[data-ui="terminal"] .clay-brutal-modal {
+  background-color: var(--clay-input);
+  border: 2px solid var(--accent-color);
+  border-radius: 0px;
+  box-shadow: 0 0 32px -4px color-mix(in srgb, var(--accent-color) 45%, transparent);
+}
+
+[data-ui="terminal"] .clay-brutal-btn {
+  border: 1.5px solid var(--accent-color);
+  border-radius: 0px;
+  box-shadow: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-ui="terminal"] .clay-brutal-btn:hover:not(:disabled) {
+  transform: none;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-color) 50%, transparent);
+  filter: brightness(1.12);
+}
+
+[data-ui="terminal"] .clay-brutal-btn:active:not(:disabled) {
+  transform: none;
+  opacity: 0.85;
+}
+
+[data-ui="terminal"] .clay-brutal-input {
+  background-color: var(--clay-input);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 75%, transparent);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+[data-ui="terminal"] .clay-brutal-badge {
+  border: 1px solid var(--accent-color);
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+  border-left: 2px solid var(--brutal-border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--clay-surface-alt);
+  border: 2px solid var(--brutal-border);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}

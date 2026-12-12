@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user personal profile and verified role record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "bloodGroup": { "type": "string", "enum": ["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "studentId": { "type": "string", "maxLength": 50 },
+        "semester": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "socialLink": { "type": "string", "maxLength": 250 },
+        "location": { "type": "string", "maxLength": 120 },
+        "lastDonation": { "type": "string", "maxLength": 40 },
+        "medicalNotes": { "type": "string", "maxLength": 500 },
+        "isAvailable": { "type": "boolean" },
+        "isPublicListing": { "type": "boolean" },
+        "isProfileComplete": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "isProfileComplete", "createdAt", "updatedAt"]
+    },
+    "Donor": {
+      "title": "Donor",
+      "description": "Member-readable donor record with direct contact options for signed-in users; controlled by System Admin or self-owner",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "studentId": { "type": "string", "maxLength": 50 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "socialLink": { "type": "string", "maxLength": 250 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "lastDonation": { "type": "string", "maxLength": 40 },
+        "medicalNotes": { "type": "string", "maxLength": 500 },
+        "isAvailable": { "type": "boolean" },
+        "isPublicListing": { "type": "boolean" },
+        "totalDonations": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "fullName", "bloodGroup", "semester", "phone", "location", "isAvailable", "isPublicListing", "createdAt", "updatedAt"]
+    },
+    "BloodInventory": {
+      "title": "BloodInventory",
+      "description": "Blood bank reserve counts per ABO/Rh blood group (Admin only write)",
+      "type": "object",
+      "properties": {
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "units": { "type": "number" },
+        "capacity": { "type": "number" },
+        "criticalThreshold": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bloodGroup", "units", "capacity", "criticalThreshold", "updatedBy", "updatedAt"]
+    },
+    "BloodRequest": {
+      "title": "BloodRequest",
+      "description": "Emergency recipient blood transfusion request",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "unitsNeeded": { "type": "number" },
+        "urgency": { "type": "string", "enum": ["CRITICAL", "HIGH", "STANDARD"] },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "neededBy": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["URGENT", "IN_PROGRESS", "FULFILLED"] },
+        "location": { "type": "string", "maxLength": 150 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "patientName", "hospitalName", "bloodGroup", "unitsNeeded", "urgency", "neededBy", "status", "createdAt", "updatedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "FCM Web Push registration token isolated per user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fcmToken": { "type": "string", "minLength": 10, "maxLength": 512 },
+        "alertsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fcmToken", "alertsEnabled", "updatedAt"]
+    },
+    "UrgentNotification": {
+      "title": "UrgentNotification",
+      "description": "Broadcast emergency notification feed entry",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "urgency": { "type": "string", "enum": ["CRITICAL", "HIGH", "INFO"] },
+        "isBroadcast": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "title", "message", "urgency", "isBroadcast", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Personal user account profile and contact setup"
+    },
+    "/donors/{donorId}": {
+      "schema": { "$ref": "#/entities/Donor" },
+      "description": "Signed-in member donor directory with direct contact fields"
+    },
+    "/inventory/{bloodGroupId}": {
+      "schema": { "$ref": "#/entities/BloodInventory" },
+      "description": "Blood bank inventory counts per blood group"
+    },
+    "/blood_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/BloodRequest" },
+      "description": "Emergency recipient blood requests"
+    },
+    "/push_subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "User FCM web push token store"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UrgentNotification" },
+      "description": "Emergency push alert logs"
+    }
+  }
+}
